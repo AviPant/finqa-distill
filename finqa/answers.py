@@ -16,8 +16,9 @@ from .calc import CalcError, safe_calc
 REL_TOL = 0.01     # 1% relative tolerance covers rounding in the report numbers
 ABS_TOL = 1e-4
 
-_CALC_LINE = re.compile(r"^\s*\**\s*CALC\s*\**\s*:\s*\**\s*(.+?)\s*\**\s*$", re.IGNORECASE | re.MULTILINE)
-_ANSWER_LINE = re.compile(r"^\s*\**\s*ANSWER\s*\**\s*:\s*\**\s*(.+?)\s*\**\s*$", re.IGNORECASE | re.MULTILINE)
+# Found anywhere on a line, so "2. CALC: ...", "- CALC: ..." and "**CALC:** ..." all work.
+_CALC_LINE = re.compile(r"\bCALC\s*\**\s*:\s*\**\s*(.+?)\s*\**\s*$", re.IGNORECASE | re.MULTILINE)
+_ANSWER_LINE = re.compile(r"\bANSWER\s*\**\s*:\s*\**\s*(.+?)\s*\**\s*$", re.IGNORECASE | re.MULTILINE)
 _NUMBER = re.compile(r"-?\d[\d,]*\.?\d*(?:e-?\d+)?")
 
 

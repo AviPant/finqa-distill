@@ -95,6 +95,16 @@ def test_parse_output_prefers_last_calc():
     assert parsed.source == "calc" and parsed.value == pytest.approx(0.01639, rel=1e-3)
 
 
+@pytest.mark.parametrize("text", [
+    "1. Find the numbers.\n2. CALC: 637 / 5.0",
+    "- CALC: 637 / 5.0",
+    "Steps done. CALC: 637 / 5.0",
+])
+def test_parse_output_finds_numbered_calc(text):
+    parsed = parse_output(text)
+    assert parsed.source == "calc" and parsed.value == pytest.approx(127.4)
+
+
 def test_parse_output_fallbacks():
     assert parse_output("ANSWER: 1.6%").value == pytest.approx(1.6)
     assert parse_output("ANSWER: yes").value == "yes"
