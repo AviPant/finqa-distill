@@ -1,0 +1,21 @@
+{
+  "model": "qwen2.5-3b-finqa",
+  "mode": "calc",
+  "questions": 5,
+  "accuracy": 80.0,
+  "lenient_accuracy": 80.0,
+  "unparsed": 0,
+  "unparsed_lenient": 0,
+  "accuracy_by_steps": {
+    "1": {
+      "n": 3,
+      "accuracy": 66.67
+    },
+    "2": {
+      "n": 2,
+      "accuracy": 100.0
+    }
+  },
+  "avg_output_tokens": 99.6,
+  "tokens_per_second": 40.66
+}

@@ -1,0 +1,23 @@
+{
+  "model": "qwen2.5:3b",
+  "mode": "direct",
+  "questions": 300,
+  "accuracy": 14.0,
+  "unparsed": 1,
+  "accuracy_by_steps": {
+    "1": {
+      "n": 175,
+      "accuracy": 22.86
+    },
+    "2": {
+      "n": 100,
+      "accuracy": 2.0
+    },
+    "3+": {
+      "n": 25,
+      "accuracy": 0.0
+    }
+  },
+  "avg_output_tokens": 7.8,
+  "tokens_per_second": 70.39
+}

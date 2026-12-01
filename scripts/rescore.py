@@ -3,6 +3,7 @@
     python scripts/rescore.py results/dev_qwen2.5-32b_calc.jsonl
 
 Writes <name>.rescored.jsonl and <name>.rescored.summary.json, and prints which answers changed.
+The summary includes lenient_accuracy (formatting slips such as "= 704.25" or "* 100%" repaired).
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from finqa.answers import is_correct, parse_output  # noqa: E402
+from finqa.answers import is_correct, parse_output, parse_output_lenient  # noqa: E402
 from finqa.evaluate import summarise  # noqa: E402
 
 
@@ -28,13 +29,16 @@ def main() -> None:
         correct = is_correct(parsed.value, r["gold"])
         if correct != r["correct"]:
             changed.append((r["question"], r["prediction"], parsed.value, r["gold"], correct))
+        lenient = parse_output_lenient(r["output"])
         r.update(prediction=parsed.value, source=parsed.source, expression=parsed.expression,
-                 error=parsed.error, correct=correct)
+                 error=parsed.error, correct=correct, lenient_prediction=lenient.value,
+                 lenient_correct=is_correct(lenient.value, r["gold"]))
 
-    out = path.with_name(path.stem + ".rescored.jsonl")
+    out = path.with_name(path.stem.removesuffix(".rescored") + ".rescored.jsonl")
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    model = path.stem.split("_")[1] if "_" in path.stem else path.stem
-    mode = "direct" if path.stem.endswith("direct") else "calc"
+    stem = path.stem.removesuffix(".rescored")
+    model = stem.split("_")[1] if stem.startswith(("dev_", "test_", "train_")) else stem.split("_")[0]
+    mode = "direct" if stem.endswith("direct") else "calc"
     summary = summarise(model, mode, rows)
     out.with_suffix(".summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 

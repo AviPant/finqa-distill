@@ -19,7 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Iterable, Protocol
 
-from .answers import is_correct, parse_output
+from .answers import is_correct, parse_output, parse_output_lenient
 from .data import Example, load_split
 from .prompts import build_messages
 
@@ -47,11 +47,13 @@ def run(model_name: str, client: ChatModel, examples: Iterable[Example], out_pat
                 continue
             reply = client.chat(build_messages(ex, mode))
             parsed = parse_output(reply.text)
+            lenient = parse_output_lenient(reply.text)
             row = {
                 "id": ex.id, "question": ex.question, "steps": ex.steps, "approx_tokens": ex.approx_tokens,
                 "gold": ex.gold, "gold_text": ex.gold_text, "program": ex.program,
                 "prediction": parsed.value, "source": parsed.source, "expression": parsed.expression,
                 "error": parsed.error, "correct": is_correct(parsed.value, ex.gold),
+                "lenient_prediction": lenient.value, "lenient_correct": is_correct(lenient.value, ex.gold),
                 "output": reply.text, "output_tokens": reply.output_tokens, "seconds": round(reply.seconds, 3),
             }
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -72,6 +74,8 @@ def summarise(model_name: str, mode: str, rows: list[dict]) -> dict:
     by_steps: dict[str, list[bool]] = defaultdict(list)
     for r in rows:
         by_steps["3+" if r["steps"] >= 3 else str(r["steps"])].append(r["correct"])
+    # Old result files have no lenient fields: fall back to the strict mark (rescore.py adds them).
+    lenient = [r.get("lenient_correct", r["correct"]) for r in rows]
     tokens = sum(r["output_tokens"] for r in rows)
     seconds = sum(r["seconds"] for r in rows)
     return {
@@ -79,7 +83,9 @@ def summarise(model_name: str, mode: str, rows: list[dict]) -> dict:
         "mode": mode,
         "questions": n,
         "accuracy": round(100 * sum(r["correct"] for r in rows) / n, 2) if n else None,
+        "lenient_accuracy": round(100 * sum(lenient) / n, 2) if n else None,
         "unparsed": sum(1 for r in rows if r["prediction"] is None),
+        "unparsed_lenient": sum(1 for r in rows if r.get("lenient_prediction", r["prediction"]) is None),
         "accuracy_by_steps": {k: {"n": len(v), "accuracy": round(100 * sum(v) / len(v), 2)}
                               for k, v in sorted(by_steps.items())},
         "avg_output_tokens": round(tokens / n, 1) if n else None,

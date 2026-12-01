@@ -1,0 +1,25 @@
+{
+  "model": "qwen2.5:3b-instruct-q6_K",
+  "mode": "calc",
+  "questions": 300,
+  "accuracy": 46.33,
+  "lenient_accuracy": 46.33,
+  "unparsed": 4,
+  "unparsed_lenient": 4,
+  "accuracy_by_steps": {
+    "1": {
+      "n": 175,
+      "accuracy": 48.57
+    },
+    "2": {
+      "n": 100,
+      "accuracy": 45.0
+    },
+    "3+": {
+      "n": 25,
+      "accuracy": 36.0
+    }
+  },
+  "avg_output_tokens": 103.7,
+  "tokens_per_second": 51.13
+}
